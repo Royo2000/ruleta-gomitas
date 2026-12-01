@@ -90,24 +90,33 @@
     pablo: ["Nadie sabe qué hará", "Pablo Salamanca", "cuando gire la ruleta…"]
   };
   const SANBORNS = ((window.FOTOS && window.FOTOS.sanborns) || []).slice();
+  const VIDEOS = ((window.FOTOS && window.FOTOS.verticales) || []).slice();
 
   function teaser(p) {
     return new Promise((fin) => {
       const el = $("teaser");
       const frases = FRASES[p.id] || ["Una noche…", "un intercambio…", "y muchas gomitas."];
-      const foto = (i) => SANBORNS.length ? SANBORNS[i % SANBORNS.length] : "";
+      // Cada persona ve los videos en distinto orden
+      const orden = barajar(VIDEOS);
+      const vid = (i) => orden.length
+        ? `<video class="t-foto t-video" src="${orden[i % orden.length]}" autoplay muted playsinline loop></video>`
+        : `<div class="t-foto" style="background-image:url('${SANBORNS[i % (SANBORNS.length || 1)] || ""}')"></div>`;
       const cara = (FOTOS[p.id] || "");
       const escenas = [
         { t: 0,     html: `<div class="t-txt chico">Una invitación exclusiva para…</div>` },
         { t: 2600,  html: `<div class="t-cara" style="background-image:url('${cara}')"></div><div class="t-txt nombre">${p.nombre.toUpperCase()}</div>` },
-        { t: 5600,  html: `<div class="t-foto" style="background-image:url('${foto(1)}')"></div><div class="t-txt">${frases[0]}</div>` },
-        { t: 8200,  html: `<div class="t-foto" style="background-image:url('${foto(4)}')"></div><div class="t-txt">${frases[1]}</div>` },
-        { t: 10800, html: `<div class="t-foto" style="background-image:url('${foto(7)}')"></div><div class="t-txt">${frases[2]}</div>` },
-        { t: 13600, html: `<div class="t-txt grande">ESTE DOMINGO</div>` },
-        { t: 15400, html: `<div class="t-txt grande rojo">8:00 PM</div>` },
-        { t: 17000, html: `<div class="t-foto" style="background-image:url('${foto(2)}')"></div><div class="t-cara mini" style="background-image:url('${cara}')"></div><div class="t-txt grande">EN SANBORNS</div><div class="t-txt chico abajo">Intercambio de gomitas 🍬</div>` }
+        { t: 5800,  html: `${vid(0)}<div class="t-txt">${frases[0]}</div>` },
+        { t: 9000,  html: `${vid(1)}<div class="t-txt">${frases[1]}</div>` },
+        { t: 12200, html: `${vid(2)}<div class="t-txt">${frases[2]}</div>` },
+        { t: 15400, html: `${vid(3)}<div class="t-txt">Lo que pasa en Sanborns…</div>` },
+        { t: 18600, html: `${vid(4)}<div class="t-txt">…se queda en Sanborns.</div>` },
+        { t: 21600, html: `<div class="t-txt grande">ESTE DOMINGO</div>` },
+        { t: 23400, html: `<div class="t-txt grande rojo">8:00 PM</div>` },
+        { t: 25200, html: `${vid(5)}<div class="t-cara mini" style="background-image:url('${cara}')"></div><div class="t-txt grande">EN SANBORNS</div><div class="t-txt chico abajo">Intercambio de gomitas 🍬</div>` }
       ];
-      const DURA = 21500;
+      const DURA = 30000;
+      // Precarga los videos para que no se traben
+      orden.forEach((src) => { const v = document.createElement("video"); v.preload = "auto"; v.muted = true; v.src = src; });
       const audio = new Audio("audio/trailer.mp3");
       audio.volume = 0.9;
       audio.play().catch(() => {});
@@ -279,6 +288,12 @@
   function revelar(p) {
     $("resultado-cara").outerHTML = `<div id="resultado-cara">${caraHTML(p, "enorme")}</div>`;
     $("resultado-nombre").textContent = `¡${p.nombre}!`;
+    const mamados = ["luigi", "pablo", "jos"];
+    $("mamado").classList.toggle("oculto", !mamados.includes(p.id));
+    if (mamados.includes(p.id)) {
+      $("mamado-img").src = `img/mamados/${p.id}.jpg`;
+      $("mamado-txt").textContent = `Así de mamado te espera ${p.nombre} 💪🍬`;
+    }
     pintarCaras();
     mostrar("paso-resultado");
     sonido.tada();
@@ -401,13 +416,11 @@
     }
   }
 
-  // ---------- Fondo con fotos de Sanborns ----------
-  const fondo = (window.FOTOS && window.FOTOS.sanborns) || [];
+  // ---------- Fondo con videos de Sanborns ----------
+  const fondo = VIDEOS.length ? VIDEOS : SANBORNS;
   if (fondo.length) {
-    const lista = [];
-    while (lista.length < 9) lista.push(...fondo);
-    $("fotos-fondo").innerHTML = lista.slice(0, 9).map((src) =>
-      /\.(mp4|webm|mov)$/i.test(src)
+    $("fotos-fondo").innerHTML = barajar(fondo).slice(0, 6).map((src) =>
+      /\.mp4$/i.test(src)
         ? `<video src="${src}" autoplay muted loop playsinline></video>`
         : `<img src="${src}" alt="" loading="lazy">`
     ).join("");

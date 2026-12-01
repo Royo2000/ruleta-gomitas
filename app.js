@@ -23,8 +23,27 @@
   const porId = (id) => PERSONAS.find((p) => p.id === id);
 
   // ---------- Memoria de quién ya giró ----------
-  const usados = () => { try { return JSON.parse(localStorage.getItem(CLAVE)) || []; } catch { return []; } };
-  const marcarUsado = (id) => { const u = usados(); if (!u.includes(id)) u.push(id); localStorage.setItem(CLAVE, JSON.stringify(u)); };
+  const locales = () => { try { return JSON.parse(localStorage.getItem(CLAVE)) || []; } catch { return []; } };
+  // Quién ya giró en CUALQUIER celular (se guarda en Supabase)
+  const SB_URL = "https://vvsylkdsrdeytuthkmir.supabase.co";
+  const SB_KEY = "sb_publishable_dWmg3_sZgq4mqdLU9ZmPXQ_mVtR3EmB"; // llave pública (hecha para ir en la página)
+  const SB_HDR = { apikey: SB_KEY, "Content-Type": "application/json" };
+  let remotos = [];
+  async function cargarGiros() {
+    try {
+      const r = await fetch(`${SB_URL}/rest/v1/giros?select=persona`, { headers: SB_HDR, cache: "no-store" });
+      if (r.ok) remotos = (await r.json()).map((x) => x.persona);
+    } catch {}
+    return remotos;
+  }
+  // true = este giro es válido (nadie había girado por esa persona)
+  async function reclamarGiro(id) {
+    const r = await fetch(`${SB_URL}/rest/v1/rpc/reclamar_giro`, { method: "POST", headers: SB_HDR, body: JSON.stringify({ p: id }) });
+    if (!r.ok) throw new Error("sin conexión");
+    return (await r.json()) === true;
+  }
+  const usados = () => [...new Set([...locales(), ...remotos])];
+  const marcarUsado = (id) => { const u = locales(); if (!u.includes(id)) u.push(id); localStorage.setItem(CLAVE, JSON.stringify(u)); };
 
   // ---------- Caras ----------
   const imagenes = {};
@@ -75,6 +94,7 @@
   });
   $("btn-no").addEventListener("click", () => { yo = null; mostrar("paso-quien"); });
   $("btn-si").addEventListener("click", async () => {
+    await cargarGiros();
     if (usados().includes(yo.id)) { pintarLista(); mostrar("paso-quien"); return; }
     sonido.activar();
     prepararRuleta();
@@ -256,6 +276,16 @@
   $("btn-girar").addEventListener("click", async () => {
     sonido.activar();
     $("btn-girar").disabled = true;
+    // Se aparta el giro en internet: si alguien ya giró por esta persona, no se puede.
+    let ok;
+    try { ok = await reclamarGiro(yo.id); }
+    catch { $("ruleta-msg").textContent = "Sin internet 😕 Intenta otra vez."; $("btn-girar").disabled = false; return; }
+    if (!ok) {
+      marcarUsado(yo.id);
+      $("ruleta-msg").textContent = `¡Alguien ya giró la ruleta de ${yo.nombre}! 🚫`;
+      setTimeout(() => { yo = null; cargarGiros().then(pintarLista); mostrar("paso-quien"); }, 2500);
+      return;
+    }
     $("btn-girar").classList.add("oculto");
     marcarUsado(yo.id); // se cuenta desde que gira (recargar no da otro intento)
 
@@ -427,4 +457,7 @@
   }
 
   pintarLista();
+  cargarGiros().then(pintarLista);
+  // Si alguien gira en otro celular, se actualiza solo
+  setInterval(() => { if (!$("paso-quien").classList.contains("oculto")) cargarGiros().then(pintarLista); }, 15000);
 })();

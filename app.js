@@ -42,7 +42,8 @@
     if (!r.ok) throw new Error("sin conexión");
     return (await r.json()) === true;
   }
-  const usados = () => [...new Set([...locales(), ...remotos])];
+  // Solo cuenta lo que está en internet (las marcas viejas de pruebas en el celular se ignoran)
+  const usados = () => remotos.slice();
   const marcarUsado = (id) => { const u = locales(); if (!u.includes(id)) u.push(id); localStorage.setItem(CLAVE, JSON.stringify(u)); };
 
   // ---------- Caras ----------

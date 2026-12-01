@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#123a8c">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Ruleta de Gomitas 🍬</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍬</text></svg>">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="fotos-fondo" aria-hidden="true"></div>
+
+  <main class="app">
+    <header class="titulo">
+      <p class="sub">Intercambio navideño de</p>
+      <h1>Gomitas <span>🍬</span></h1>
+      <p class="sub">Edición Sanborns</p>
+    </header>
+
+    <!-- Paso 1: elegir quién eres -->
+    <section id="paso-quien" class="tarjeta">
+      <h2>¿Quién eres?</h2>
+      <p class="nota">Toca tu cara. Solo puedes girar <b>una vez</b>.</p>
+      <div id="lista-personas" class="personas"></div>
+    </section>
+
+    <!-- Paso 2: confirmar -->
+    <section id="paso-confirmar" class="tarjeta oculto">
+      <div id="confirmar-cara" class="cara grande"></div>
+      <h2 id="confirmar-texto"></h2>
+      <p class="nota">Si no eres tú, no le muevas 👀</p>
+      <div class="botones">
+        <button id="btn-no" class="btn secundario">No soy yo</button>
+        <button id="btn-si" class="btn">¡Sí, soy yo!</button>
+      </div>
+    </section>
+
+    <!-- Paso 3: ruleta -->
+    <section id="paso-ruleta" class="tarjeta oculto">
+      <h2 id="ruleta-titulo"></h2>
+      <div class="ruleta-caja">
+        <div class="flecha"></div>
+        <canvas id="ruleta" width="800" height="800"></canvas>
+        <div class="centro">🍬</div>
+      </div>
+      <p id="ruleta-msg" class="msg"></p>
+      <button id="btn-girar" class="btn gigante">¡GIRAR!</button>
+    </section>
+
+    <!-- Paso 4: resultado -->
+    <section id="paso-resultado" class="tarjeta oculto">
+      <p class="sub">Le vas a regalar gomitas a…</p>
+      <div id="resultado-cara" class="cara enorme"></div>
+      <h2 id="resultado-nombre" class="resultado-nombre"></h2>
+      <p class="nota">📸 Toma captura: ya no vas a poder volver a girar.</p>
+      <button id="btn-inicio" class="btn secundario">Volver al inicio</button>
+    </section>
+
+    <footer class="pie">Hecho con 🍬 para Roy, Jos, Luigi, Idoia y Pablo</footer>
+  </main>
+
+  <div id="teaser" class="teaser oculto">
+    <div class="t-barras"></div>
+    <button id="t-saltar" class="t-saltar">Saltar ⏭</button>
+  </div>
+  <div id="susto"class="susto oculto" aria-hidden="true"></div>
+  <div id="confeti" aria-hidden="true"></div>
+
+  <script src="fotos.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
